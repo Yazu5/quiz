@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Quest</title>
+
+<!-- Retro Pixel Font from Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+/* BODY & BACKGROUND */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Press Start 2P', cursive;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+    background-size: 600% 600%;
+    animation: gradientBG 15s ease infinite;
+    color: #fff;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* CARD */
+.card {
+    background: rgba(0,0,0,0.85);
+    padding: 28px;
+    border-radius: 20px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 20px #00ffdd, 0 0 40px #ff00ff;
+    border: 3px solid #00ffdd;
+    position: relative;
+    z-index: 1;
+}
+
+.title {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    color: #00ffdd;
+}
+
+h1 {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+/* BUTTONS */
+button {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    background: #00ffdd;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    text-shadow: 1px 1px #000;
+    box-shadow: 0 0 8px #00ffdd;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+    box-shadow: 0 0 15px #00ffdd;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.shake {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-6px); }
+    100% { transform: translateX(0); }
+}
+
+/* RESULT */
+.result {
+    margin-top: 20px;
+    display: none;
+}
+
+.correct {
+    color: #4cff91;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    text-shadow: 0 0 8px #4cff91;
+}
+
+.password {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+    color: #ffd700;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+    text-shadow: 0 0 6px #ffd700;
+}
+
+.chat-text {
+    font-size: 0.6rem;
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+    color: #00ffdd;
+    font-weight: bold;
+    text-shadow: 0 0 6px #00ffdd;
+}
+
+.tiktok {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: #ff0050;
+    color: white;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+    position: relative;
+    box-shadow: 0 0 8px #ff0050;
+}
+
+.arrow {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 1rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+    animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-6px); }
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="title">CHOOSE THE CORRECT ANSWER FOR THE PASSWORD</div>
+    <h1>WHAT'S MY FAVORITE SONG?</h1>
+
+    <button onclick="wrong(this)">A. PANATA</button>
+    <button onclick="correct()">B. IKAW AT AKO</button>
+    <button onclick="wrong(this)">C. PARALUMAN</button>
+
+    <div class="result" id="result">
+        <div class="correct">CORRECT ✨</div>
+        <div class="password" id="password">Password: IRIS</div>
+        <div class="chat-text" id="chat-text">CHAT ME THE PASSWORD</div>
+        <a class="tiktok" id="tiktok" href="https://www.tiktok.com/@yazuetr target="_blank">
+            Open TikTok Profile
+            <span class="arrow" id="arrow">➡️</span>
+        </a>
+    </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+function wrong(button){
+    button.classList.add("shake");
+    setTimeout(() => button.classList.remove("shake"), 400);
+    // Optional: play a wrong sound
+}
+
+function correct(){
+    const buttons = document.querySelectorAll("button");
+    buttons.forEach(btn => btn.disabled = true);
+
+    launchConfetti();
+
+    const result = document.getElementById("result");
+    result.style.display = "block";
+
+    setTimeout(() => {
+        document.getElementById("password").style.opacity = 1;
+        document.getElementById("password").style.transform = "translateY(0)";
+        document.getElementById("chat-text").style.opacity = 1;
+        document.getElementById("chat-text").style.transform = "translateY(0)";
+        document.getElementById("tiktok").style.opacity = 1;
+        document.getElementById("tiktok").style.transform = "translateY(0)";
+        document.getElementById("arrow").style.opacity = 1;
+    }, 5000);
+}
+
+// CONFETTI
+function launchConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    const confettiCount = 150;
+    const confetti = [];
+    for(let i=0;i<confettiCount;i++){
+        confetti.push({x: Math.random()*W, y: Math.random()*H-H, r: Math.random()*6+4, d: Math.random()*confettiCount,
+            color: `hsl(${Math.random()*360},100%,50%)`, tilt: Math.random()*10-10, tiltAngleIncrement: Math.random()*0.07+0.05});
+    }
+    let running = true;
+    function draw(){
+        if(!running) return;
+        ctx.clearRect(0,0,W,H);
+        confetti.forEach(c=>{
+            ctx.beginPath();
+            ctx.lineWidth=c.r/2;
+            ctx.strokeStyle=c.color;
+            ctx.moveTo(c.x + c.tilt + c.r/4, c.y);
+            ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r/4);
+            ctx.stroke();
+        });
+        update();
+    }
+    function update(){
+        confetti.forEach(c=>{
+            c.tiltAngle += c.tiltAngleIncrement;
+            c.y += (Math.cos(c.d)+3+c.r/2)/2;
+            c.tilt = Math.sin(c.tiltAngle)*15;
+            if(c.y>H){ c.y=-10; c.x=Math.random()*W; }
+        });
+    }
+    function animate(){ if(running){ draw(); requestAnimationFrame(animate); } }
+    animate();
+    setTimeout(()=>{ running=false; ctx.clearRect(0,0,W,H); },5000);
+    window.addEventListener('resize',()=>{ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; });
+}
+</script>
+
+</body>
+  </html>
